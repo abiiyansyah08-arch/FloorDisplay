@@ -1,26 +1,37 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Dashboard Control Floor Display</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f5;--card:#fff;--ink:#14272a;--line:#d3dedd;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1b1d;--card:#172628;--ink:#e7f0ef;--line:#2b4042}}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:16px}
-.f{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px}
-.s{overflow-x:auto;background:var(--card);border:1px solid var(--line)}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px;position:sticky;left:0;background:var(--card)}small{display:block;opacity:.7}
-.pos{color:#178a46}.neg{color:#d33a2c}[hidden]{display:none!important}
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14272a;--mut:#5a6e70;--line:#d3dedd;--acc:#0d5c63;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b1d;--card:#172628;--ink:#e7f0ef;--mut:#9ab0b1;--line:#2b4042;--acc:#6cc5c9;--on:#06282a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:20px}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0}h1{font-size:34px}h2{font-size:26px}p{color:var(--mut);margin:6px 0}
+.f{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0;align-items:end}label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px}button{cursor:pointer}
+.w{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+nav{display:grid;gap:4px;max-height:80vh;overflow:auto}nav b{margin-top:10px;color:var(--mut);font-size:13px}nav button{display:flex;justify-content:space-between;gap:8px;text-align:left}
+nav button[aria-pressed=true]{background:var(--acc);color:var(--on)}nav button[aria-pressed=true] span span{color:inherit}
+.s{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:10px}table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{font-size:13px;color:var(--mut)}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px;position:sticky;left:0;background:var(--card)}td small{display:block;color:var(--mut)}
+.tag{background:#ffd43b;color:#211c00;font:700 18px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:3px}
+.pos{color:#178a46;font-weight:600}.neg{color:#d33a2c;font-weight:600}input[type=checkbox]{width:22px;height:22px}#sel{display:none;width:100%}[hidden]{display:none!important}
+@media(max-width:800px){.w{grid-template-columns:1fr}nav{display:none}#sel{display:block}}
 </style></head><body><main>
 <h1>Dashboard Control Floor Display</h1>
 <form class="f" id="login"><input id="em" type="email" placeholder="Email editor" required><input id="pw" type="password" placeholder="Password" required><button>Masuk</button></form>
 <div class="f ed" hidden><span id="who"></span><button id="out">Keluar</button><label>Upload 4 file Excel <input id="up" type="file" accept=".xlsx" multiple></label></div>
 <p id="msg" role="status">Memuat…</p>
-<div class="f"><input id="q" type="search" placeholder="Cari item, kode, brand, lokasi"><select id="t" aria-label="Category / Function"></select>
+<div class="f"><input id="q" type="search" placeholder="Cari item, kode, brand, lokasi"><select id="c" aria-label="Category"></select>
 <select id="fd" aria-label="Floor display"><option value="">Semua floor display</option><option value="1">Sudah</option><option value="0">Belum</option></select></div>
 <div class="f ed" hidden><label>Margin min % <input id="mm" type="number" value="35" size="4"></label><label>Stok min <input id="ms" type="number" value="10" size="4"></label>
 <select id="pr" aria-label="Pembanding"><option value="nov">Periode sama bulan lalu</option><option value="novfull">Bulan lalu penuh</option></select>
 <select id="gs" aria-label="Growth"><option value="">Semua growth</option><option value="p">Plus</option><option value="m">Minus</option><option value="b">Baru terjual</option><option value="n">Tidak terjual</option></select>
 <select id="so" aria-label="Urutan"><option value="potensi">Potensi margin</option><option value="margin">Margin %</option><option value="stok">Stok</option><option value="up">Growth tertinggi</option><option value="dn">Growth terendah</option></select></div>
-<p id="sum"></p><div class="s"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p><button id="more">Tampilkan lebih banyak</button></p>
+<p id="sum" aria-live="polite"></p>
+<div class="w"><div><select id="sel" aria-label="Tema (Function)"></select><nav id="nav" aria-label="Tema (Function)"></nav></div>
+<section><h2 id="hd"></h2><p id="hs"></p><div class="s"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p><button id="more">Tampilkan lebih banyak</button></p></section></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>

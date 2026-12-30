@@ -2,7 +2,7 @@ const sb=supabase.createClient('https://aidhaxobfykxdubyfery.supabase.co','sb_pu
 const $=i=>document.getElementById(i),n=v=>Number(v).toLocaleString('id-ID');
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const say=t=>$('msg').textContent=t;
-let D=[],editor=false,lim=50,info={};
+let D=[],editor=false,lim=50,info={},cur='';
 async function all(table){
  let out=[];
  for(let i=0;;i+=1000){const{data,error}=await sb.from(table).select('*').order('kode').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}
@@ -19,8 +19,7 @@ async function load(){
   info=editor?(await sb.from('fd_meta').select('info').maybeSingle()).data?.info||{}:{};
   D=items.map(i=>({...i,...M.get(i.kode),m:M.has(i.kode)}));
   $('who').textContent=editor?session.user.email:'';
-  const themes=[...new Set(D.map(theme))].sort();
-  $('t').innerHTML='<option value="">Semua category / function</option>'+themes.map(x=>`<option>${e(x)}</option>`).join('');
+  $('c').innerHTML='<option value="">Semua category</option>'+[...new Set(D.map(r=>r.category))].sort().map(x=>`<option>${e(x)}</option>`).join('');
   say(D.length?(editor&&info.hari?'Penjualan dibandingkan sampai tanggal '+info.hari+'.':''):'Belum ada data. Editor perlu upload 4 file Excel.');
   draw();
  }catch(x){say('Gagal memuat: '+x.message)}
@@ -29,21 +28,34 @@ const theme=r=>r.category+' / '+r.function;
 const gr=r=>{const a=+r[$('pr').value];return a>0?(r.des-a)/a*100:null};
 const status=r=>{const a=+r[$('pr').value],b=+r.des;return !a&&!b?'n':a<=0&&b>0?'b':b>=a?'p':'m'};
 function draw(){
- const q=$('q').value.toLowerCase(),t=$('t').value,f=$('fd').value;
+ const q=$('q').value.toLowerCase(),c=$('c').value,f=$('fd').value;
  let l=D.filter(r=>(editor?r.m&&r.margin>=+$('mm').value&&r.stok>=+$('ms').value&&(!$('gs').value||status(r)===$('gs').value):r.saran)
-  &&(!t||theme(r)===t)&&(!f||+r.floor===+f)&&[r.kode,r.nama,r.brand,r.lokasi].join(' ').toLowerCase().includes(q));
+  &&(!c||r.category===c)&&(!f||+r.floor===+f)&&[r.kode,r.nama,r.brand,r.lokasi].join(' ').toLowerCase().includes(q));
+ const pot=a=>a.reduce((s,r)=>s+(editor?+r.potensi:0),0);
+ const G={},C={};l.forEach(r=>{(G[theme(r)]=G[theme(r)]||[]).push(r);(C[r.category]=C[r.category]||[]).push(r)});
+ const cats=Object.keys(C).sort((a,b)=>pot(C[b])-pot(C[a])||a.localeCompare(b));
+ const of=k=>Object.keys(G).filter(t=>G[t][0].category===k).sort((a,b)=>pot(G[b])-pot(G[a])||a.localeCompare(b));
+ if(!G[cur])cur=cats.length?of(cats[0])[0]:'';
+ const growth=a=>{if(!editor)return'';const x=a.reduce((s,r)=>s+ +r[$('pr').value],0),y=a.reduce((s,r)=>s+ +r.des,0);if(x<=0)return'';const g=Math.round((y-x)/x*1000)/10;return`<span class="${g<0?'neg':'pos'}">${g>0?'+':''}${n(g)}%</span>`};
+ $('nav').innerHTML=cats.map(k=>`<b>${e(k)}</b>`+of(k).map(t=>`<button data-t="${e(t)}" aria-pressed="${t===cur}"><span>${e(G[t][0].function)}</span><span>${G[t].length} ${growth(G[t])}</span></button>`).join('')).join('');
+ $('sel').innerHTML=cats.map(k=>`<optgroup label="${e(k)}">`+of(k).map(t=>`<option value="${e(t)}" ${t===cur?'selected':''}>${e(G[t][0].function)} (${G[t].length})</option>`).join('')+'</optgroup>').join('');
+ $('sum').textContent=n(l.length)+' item dalam '+Object.keys(G).length+' tema, '+n(l.filter(r=>r.floor).length)+' sudah floor display';
+ l=G[cur]||[];
+ $('hd').textContent=cur?'Tema: '+cur:'Tidak ada item yang cocok';
+ $('hs').innerHTML=n(l.length)+' item, '+n(l.filter(r=>r.floor).length)+' sudah floor display'+(editor&&l.length?', potensi margin Rp '+n(pot(l))+', growth '+(growth(l)||'-'):'');
  const o=$('so').value;
  l.sort((a,b)=>{if(!editor)return theme(a).localeCompare(theme(b));if(o!=='up'&&o!=='dn')return b[o]-a[o];const x=gr(a),y=gr(b);return x===null?1:y===null?-1:o==='up'?y-x:x-y});
- $('sum').textContent=n(l.length)+' item, '+n(l.filter(r=>r.floor).length)+' sudah floor display';
  $('th').innerHTML='<tr><th>Item</th>'+(editor?'<th>Margin</th><th>Stok</th><th>Potensi margin</th><th>Sales lalu</th><th>Sales ini</th><th>Growth</th>':'')+'<th>Floor display</th><th>No lokasi</th></tr>';
  $('tb').innerHTML=l.slice(0,lim).map(r=>{
   const g=editor?gr(r):null,d=editor?'':'disabled';
-  return `<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}<br>${e(theme(r))}</small></td>`+
-  (editor?`<td>${n(r.margin)}%</td><td>${n(r.stok)}</td><td>${n(r.potensi)}</td><td>${n(r[$('pr').value])}</td><td>${n(r.des)}</td><td class="${g<0?'neg':'pos'}">${g===null?(r.des>0?'Baru':'-'):n(Math.round(g*10)/10)+'%'}</td>`:'')+
+  return `<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}</small></td>`+
+  (editor?`<td><span class="tag">${n(r.margin)}%</span></td><td>${n(r.stok)}</td><td>${n(r.potensi)}</td><td>${n(r[$('pr').value])}</td><td>${n(r.des)}</td><td class="${g<0?'neg':'pos'}">${g===null?(r.des>0?'Baru':'-'):n(Math.round(g*10)/10)+'%'}</td>`:'')+
   `<td><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td><input data-k="${e(r.kode)}" aria-label="No lokasi" size="10" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
  $('more').hidden=l.length<=lim;
 }
-document.querySelector('main').addEventListener('input',v=>{if(!v.target.dataset.k&&!['up','em','pw'].includes(v.target.id)){lim=50;draw()}});
+document.querySelector('main').addEventListener('input',v=>{if(!v.target.dataset.k&&!['up','em','pw','sel'].includes(v.target.id)){lim=50;draw()}});
+$('nav').onclick=v=>{const b=v.target.closest('button');if(b){cur=b.dataset.t;lim=50;draw()}};
+$('sel').onchange=()=>{cur=$('sel').value;lim=50;draw()};
 $('more').onclick=()=>{lim+=100;draw()};
 $('tb').onchange=async v=>{
  const i=v.target,r=D.find(x=>x.kode===i.dataset.k);
