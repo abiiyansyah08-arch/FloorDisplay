@@ -69,6 +69,11 @@ button.main{background:linear-gradient(120deg,#14284b,#2f6fd6);color:#fff;border
 .drop{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;padding:22px;border:2px dashed #2f6fd6;border-radius:12px;background:#c3b09126}
 .drop>span{font-size:32px}.drop small{color:var(--mut)}.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .drop:hover,.drop:focus-within{background:#2f6fd626;outline:2px solid #2f6fd6}
+dialog th,dialog th:first-child{background:#14284b;color:#fff}
+.box{display:inline-block;min-width:72px;text-align:center;padding:4px 8px;border-radius:6px;font-weight:600;color:#fff}
+.box.up{background:#1e8a4c}.box.down{background:#c62f2f}.box.flat{background:#6b7280}
+#plan button.up,#plan button.up:hover{background:#1e8a4c}#plan button.down,#plan button.down:hover{background:#c62f2f}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 12px}
 </style></head><body><main>
 <header><h1>Dashboard Control Floor Display</h1><small>Mitra10 QBig BSD</small></header>
 <form class="card login" id="login">
@@ -82,7 +87,7 @@ button.main{background:linear-gradient(120deg,#14284b,#2f6fd6);color:#fff;border
 <p id="msg" role="status">Memuat…</p>
 <div class="f" role="group" aria-label="Menu"><button id="tabL" aria-pressed="true">Daftar Item</button><button id="tabM" aria-pressed="false">Mapping Lokasi</button></div>
 <div id="list">
-<div class="f"><input id="q" type="search" placeholder="Cari item, kode, brand, lokasi"><select id="c" aria-label="Category"></select>
+<div class="f"><input id="q" type="search" placeholder="Cari item, kode, brand, lokasi"><select id="tp" aria-label="Tipe brand"><option value="">Semua tipe brand</option><option>Private Brand</option><option>Non Private Brand</option><option>Exclusive Brand</option></select><select id="c" aria-label="Category"></select>
 <select id="fd" aria-label="Floor display"><option value="">Semua floor display</option><option value="1">Sudah</option><option value="0">Belum</option></select></div>
 <div class="f ed" hidden><label>Margin min % <input id="mm" type="number" value="35" size="4"></label><label>Stok min <input id="ms" type="number" value="10" size="4"></label>
 <select id="pr" aria-label="Pembanding"><option value="nov">Periode sama bulan lalu</option><option value="novfull">Bulan lalu penuh</option></select>
@@ -92,11 +97,11 @@ button.main{background:linear-gradient(120deg,#14284b,#2f6fd6);color:#fff;border
 <nav id="nav" aria-label="Category dan Function"></nav>
 <div id="store" hidden><section id="sec"><h2 id="hd"></h2><p id="hs"></p><div class="s"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p><button id="more">Tampilkan lebih banyak</button></p></section></div>
 </div>
-<div id="map" hidden><p>Klik kotak biru untuk melihat item di lokasi itu. Angka dalam kurung = jumlah item.</p><div class="scroll"><div id="plan"></div></div></div>
+<div id="map" hidden><p>Klik kotak biru untuk melihat item di lokasi itu. Angka dalam kurung = jumlah item.</p><p class="legend ed" hidden>Growth sales per lokasi:<i style="background:#1e8a4c"></i>Plus<i style="background:#c62f2f"></i>Minus<i style="background:#14284b"></i>Tetap / belum ada sales</p><div class="scroll"><div id="plan"></div></div></div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="di"></p><div class="s"><table id="dtb"></table></div><form method="dialog"><p><button>Tutup</button></p></form></dialog>
 <datalist id="locs"></datalist>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="parse.js?v=6"></script><script src="app.js?v=6"></script>
+<script src="parse.js?v=8"></script><script src="app.js?v=8"></script>
 </body></html>

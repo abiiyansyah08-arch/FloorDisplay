@@ -28,9 +28,9 @@ const theme=r=>r.category+' / '+r.function;
 const gr=r=>{const a=+r[$('pr').value];return a>0?(r.des-a)/a*100:null};
 const status=r=>{const a=+r[$('pr').value],b=+r.des;return !a&&!b?'n':a<=0&&b>0?'b':b>=a?'p':'m'};
 function draw(){
- const q=$('q').value.toLowerCase(),c=$('c').value,f=$('fd').value;
+ const q=$('q').value.toLowerCase(),c=$('c').value,tp=$('tp').value,f=$('fd').value;
  let l=D.filter(r=>(editor?r.m&&r.margin>=+$('mm').value&&r.stok>=+$('ms').value&&(!$('gs').value||status(r)===$('gs').value):r.saran)
-  &&(!c||r.category===c)&&(!f||+r.floor===+f)&&[r.kode,r.nama,r.brand,r.lokasi].join(' ').toLowerCase().includes(q));
+  &&(!c||r.category===c)&&(!tp||r.tipe===tp)&&(!f||+r.floor===+f)&&[r.kode,r.nama,r.brand,r.lokasi].join(' ').toLowerCase().includes(q));
  const pot=a=>a.reduce((s,r)=>s+(editor?+r.potensi:0),0);
  const G={},C={};l.forEach(r=>{(G[theme(r)]=G[theme(r)]||[]).push(r);(C[r.category]=C[r.category]||[]).push(r)});
  const cats=Object.keys(C).sort((a,b)=>pot(C[b])-pot(C[a])||a.localeCompare(b));
@@ -51,7 +51,7 @@ function draw(){
  $('th').innerHTML='<tr><th>Item</th>'+(editor?'<th>Margin</th><th>Stok</th><th>Potensi margin</th><th>Sales lalu</th><th>Sales ini</th><th>Growth</th>':'')+'<th>Floor display</th><th>No lokasi</th></tr>';
  $('tb').innerHTML=l.slice(0,lim).map(r=>{
   const g=editor?gr(r):null,d=editor?'':'disabled';
-  return `<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}</small></td>`+
+  return `<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}<br>${e(r.tipe)}</small></td>`+
   (editor?`<td data-h="Margin"><span class="tag">${n(r.margin)}%</span></td><td data-h="Stok">${n(r.stok)}</td><td data-h="Potensi margin">${n(r.potensi)}</td><td data-h="Sales lalu">${n(r[$('pr').value])}</td><td data-h="Sales ini">${n(r.des)}</td><td data-h="Growth" class="${g<0?'neg':'pos'}">${g===null?(r.des>0?'Baru':'-'):n(Math.round(g*10)/10)+'%'}</td>`:'')+
   `<td data-h="Floor display"><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td data-h="No lokasi"><input data-k="${e(r.kode)}" aria-label="No lokasi" list="locs" size="12" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
  $('more').hidden=l.length<=lim;
@@ -94,18 +94,28 @@ const ICON={'KITCHEN':'🍳','HOUSEWARE & HOBBIES':'🏠','APPLIANCES':'🔌','E
 const LOK=Array.from({length:30},(_,i)=>'D13'+String(i+1).padStart(3,'0')+'0103');
 const at=r=>D.filter(x=>String(x.lokasi||'').trim().toUpperCase()===r);
 const pos=(x,y,w,h)=>`style="left:${x/10.5}%;top:${y/16}%;width:${w/10.5}%;height:${h/16}%"`;
+// growth gabungan sekumpulan item, hanya untuk editor
+function trend(l){
+ const m=editor?l.filter(r=>r.m):[];
+ const a=m.reduce((t,r)=>t+ +r[$('pr').value],0),b=m.reduce((t,r)=>t+ +r.des,0);
+ const cls=!m.length||a===b?'':b>a?'up':'down';
+ const text=a>0?(b>a?'+':'')+n(Math.round((b-a)/a*1000)/10)+'%':b>0?'Baru':'-';
+ return{cls,text};
+}
+const box=l=>{const t=trend(l);return`<span class="box ${t.cls||'flat'}">${t.text}</span>`};
 function drawMap(){
  const y=i=>210+i*39.35;
  $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}</div>`).join('')+
- LOK.map((k,i)=>`<div class="rak" style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%"></div><button data-l="${k}" class="${at(k).length?'isi':''}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
+ LOK.map((k,i)=>`<div class="rak" style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%"></div><button data-l="${k}" class="${at(k).length?'isi ':''}${trend(at(k)).cls}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
  $('locs').innerHTML=LOK.map(k=>`<option value="${k}">`).join('');
 }
 $('plan').onclick=v=>{
  const b=v.target.closest('button');if(!b)return;const k=b.dataset.l,l=at(k);
  $('dt').textContent='Lokasi '+k;
  $('di').textContent=l.length?l.length+' item, '+l.filter(r=>r.floor).length+' sudah floor display':'Belum ada item. Isi "'+k+'" di kolom No Lokasi pada menu Daftar Item.';
- $('dtb').innerHTML=l.length?'<tr><th>Item</th>'+(editor?'<th>Margin</th><th>Stok</th><th>Sales ini</th>':'')+'<th>Floor display</th></tr>'+l.map(r=>`<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}<br>${e(theme(r))}</small></td>`+(editor?(r.m?`<td>${n(r.margin)}%</td><td>${n(r.stok)}</td><td>${n(r.des)}</td>`:'<td>-</td><td>-</td><td>-</td>'):'')+`<td>${r.floor?'Sudah':'Belum'}</td></tr>`).join(''):'';
+ $('dtb').innerHTML=l.length?'<tr><th>Item</th>'+(editor?'<th>Margin</th><th>Stok</th><th>Sales lalu</th><th>Sales ini</th><th>Growth</th>':'')+'<th>Floor display</th></tr>'+l.map(r=>`<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}<br>${e(theme(r))}</small></td>`+(editor?(r.m?`<td>${n(r.margin)}%</td><td>${n(r.stok)}</td><td>${n(r[$('pr').value])}</td><td>${n(r.des)}</td><td>${box([r])}</td>`:'<td>-</td>'.repeat(5)):'')+`<td>${r.floor?'Sudah':'Belum'}</td></tr>`).join(''):'';
  $('dlg').showModal();
 };
 const tab=m=>{$('map').hidden=!m;$('list').hidden=m;$('tabM').setAttribute('aria-pressed',m);$('tabL').setAttribute('aria-pressed',!m)};
 $('tabL').onclick=()=>tab(false);$('tabM').onclick=()=>tab(true);
+$('pr').addEventListener('input',drawMap);

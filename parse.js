@@ -34,11 +34,11 @@ function build(tables){
  const items=[];
  for(const m of margin){
   const k=code(m['Item Code']),r=R.get(k);
-  if(!r||m['Type Brand Description']!=='Private Brand')continue;
+  if(!r)continue;
   const q=num(m['Base Sales Qty']),s=num(m['Sales Exclude Tax']),g=num(m['Gross Margin (Percentage)']),h=num(r['Stock On Hand']);
   if(q<=0||s<=0||g<=0||g>1||h<=0)continue;
   const mg=Math.round(g*1000)/10;
-  items.push({kode:k,nama:m['Item Name'],brand:m['Item Master Brand'],category:m['Category Description'],function:m['Function'],saran:mg>=35&&h>=10,
+  items.push({kode:k,nama:m['Item Name'],brand:m['Item Master Brand'],tipe:m['Type Brand Description']||'Lainnya',category:m['Category Description'],function:m['Function'],saran:mg>=35&&h>=10,
    margin:mg,stok:h,potensi:Math.round(h*s/q*g),nov:Math.round(A[k]||0),novfull:Math.round(B[k]||0),des:Math.round(Cn[k]||0)});
  }
  return{items,info:{hari:cut}};
