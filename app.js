@@ -2,7 +2,7 @@ const sb=supabase.createClient('https://aidhaxobfykxdubyfery.supabase.co','sb_pu
 const $=i=>document.getElementById(i),n=v=>Number(v).toLocaleString('id-ID');
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const say=t=>$('msg').textContent=t;
-let D=[],editor=false,lim=50,info={},cur='';
+let SEC,D=[],editor=false,lim=50,info={},cur='',openC='';
 async function all(table){
  let out=[];
  for(let i=0;;i+=1000){const{data,error}=await sb.from(table).select('*').order('kode').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}
@@ -35,10 +35,13 @@ function draw(){
  const G={},C={};l.forEach(r=>{(G[theme(r)]=G[theme(r)]||[]).push(r);(C[r.category]=C[r.category]||[]).push(r)});
  const cats=Object.keys(C).sort((a,b)=>pot(C[b])-pot(C[a])||a.localeCompare(b));
  const of=k=>Object.keys(G).filter(t=>G[t][0].category===k).sort((a,b)=>pot(G[b])-pot(G[a])||a.localeCompare(b));
- if(!G[cur])cur=cats.length?of(cats[0])[0]:'';
+ if(c)openC=c;
+ if(q&&!G[cur]&&cats.length){openC=cats[0];cur=of(openC)[0]}
+ if(!G[cur])cur='';
  const growth=a=>{if(!editor)return'';const x=a.reduce((s,r)=>s+ +r[$('pr').value],0),y=a.reduce((s,r)=>s+ +r.des,0);if(x<=0)return'';const g=Math.round((y-x)/x*1000)/10;return`<span class="${g<0?'neg':'pos'}">${g>0?'+':''}${n(g)}%</span>`};
- $('nav').innerHTML=cats.map(k=>`<b>${e(k)}</b>`+of(k).map(t=>`<button data-t="${e(t)}" aria-pressed="${t===cur}"><span>${e(G[t][0].function)}</span><span>${G[t].length} ${growth(G[t])}</span></button>`).join('')).join('');
- $('sel').innerHTML=cats.map(k=>`<optgroup label="${e(k)}">`+of(k).map(t=>`<option value="${e(t)}" ${t===cur?'selected':''}>${e(G[t][0].function)} (${G[t].length})</option>`).join('')+'</optgroup>').join('');
+ const sec=$('sec')||SEC;SEC=sec;
+ $('nav').innerHTML=cats.map(k=>`<button data-c="${e(k)}" aria-expanded="${k===openC}"><span>${e(k)}</span><span>${C[k].length} ${growth(C[k])}</span></button>`+(k!==openC?'':of(k).map(t=>`<button class="fn" data-t="${e(t)}" aria-expanded="${t===cur}"><span>${e(G[t][0].function)}</span><span>${G[t].length} ${growth(G[t])}</span></button>`+(t===cur?'<div id="slot"></div>':'')).join(''))).join('');
+ ($('slot')||$('store')).appendChild(sec);
  $('sum').textContent=n(l.length)+' item dalam '+Object.keys(G).length+' tema, '+n(l.filter(r=>r.floor).length)+' sudah floor display';
  l=G[cur]||[];
  $('hd').textContent=cur?'Tema: '+cur:'Tidak ada item yang cocok';
@@ -53,9 +56,11 @@ function draw(){
   `<td><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td><input data-k="${e(r.kode)}" aria-label="No lokasi" size="10" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
  $('more').hidden=l.length<=lim;
 }
-document.querySelector('main').addEventListener('input',v=>{if(!v.target.dataset.k&&!['up','em','pw','sel'].includes(v.target.id)){lim=50;draw()}});
-$('nav').onclick=v=>{const b=v.target.closest('button');if(b){cur=b.dataset.t;lim=50;draw()}};
-$('sel').onchange=()=>{cur=$('sel').value;lim=50;draw()};
+document.querySelector('main').addEventListener('input',v=>{if(!v.target.dataset.k&&!['up','em','pw'].includes(v.target.id)){lim=50;draw()}});
+$('nav').onclick=v=>{const b=v.target.closest('button');if(!b)return;const{c,t}=b.dataset;
+ if(c!==undefined){openC=openC===c?'':c;cur=''}else cur=cur===t?'':t;
+ if(c!==undefined&&$('c').value)$('c').value='';
+ lim=50;draw()};
 $('more').onclick=()=>{lim+=100;draw()};
 $('tb').onchange=async v=>{
  const i=v.target,r=D.find(x=>x.kode===i.dataset.k);
