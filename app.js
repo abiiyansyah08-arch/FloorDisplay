@@ -21,7 +21,7 @@ async function load(){
   $('who').textContent=editor?session.user.email:'';
   $('c').innerHTML='<option value="">Semua category</option>'+[...new Set(D.map(r=>r.category))].sort().map(x=>`<option>${e(x)}</option>`).join('');
   say(D.length?(editor&&info.hari?'Penjualan dibandingkan sampai tanggal '+info.hari+'.':''):'Belum ada data. Editor perlu upload 4 file Excel.');
-  draw();
+  draw();drawMap();
  }catch(x){say('Gagal memuat: '+x.message)}
 }
 const theme=r=>r.category+' / '+r.function;
@@ -53,7 +53,7 @@ function draw(){
   const g=editor?gr(r):null,d=editor?'':'disabled';
   return `<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}</small></td>`+
   (editor?`<td><span class="tag">${n(r.margin)}%</span></td><td>${n(r.stok)}</td><td>${n(r.potensi)}</td><td>${n(r[$('pr').value])}</td><td>${n(r.des)}</td><td class="${g<0?'neg':'pos'}">${g===null?(r.des>0?'Baru':'-'):n(Math.round(g*10)/10)+'%'}</td>`:'')+
-  `<td><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td><input data-k="${e(r.kode)}" aria-label="No lokasi" size="10" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
+  `<td><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td><input data-k="${e(r.kode)}" aria-label="No lokasi" list="locs" size="12" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
  $('more').hidden=l.length<=lim;
 }
 document.querySelector('main').addEventListener('input',v=>{if(!v.target.dataset.k&&!['up','em','pw'].includes(v.target.id)){lim=50;draw()}});
@@ -64,11 +64,11 @@ $('nav').onclick=v=>{const b=v.target.closest('button');if(!b)return;const{c,t}=
 $('more').onclick=()=>{lim+=100;draw()};
 $('tb').onchange=async v=>{
  const i=v.target,r=D.find(x=>x.kode===i.dataset.k);
- const p=i.type==='checkbox'?{floor:i.checked}:{lokasi:i.value.trim()};
+ const p=i.type==='checkbox'?{floor:i.checked}:{lokasi:i.value.trim().toUpperCase()};
  say('Menyimpan…');
  const{data,error}=await sb.from('fd_items').update(p).eq('kode',r.kode).select('kode');
  if(error||!data.length)return say('Gagal menyimpan '+r.kode+'. Coba masuk ulang.');
- Object.assign(r,p);say('Tersimpan.');
+ Object.assign(r,p);drawMap();say('Tersimpan.');
 };
 $('login').onsubmit=async v=>{v.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value});if(error)return say('Email atau password salah.');$('pw').value='';load()};
 $('out').onclick=async()=>{await sb.auth.signOut();load()};
@@ -86,3 +86,25 @@ $('up').onchange=async()=>{
  $('up').value='';
 };
 load();
+
+// Denah toko: [nama, x, y, lebar, tinggi] dalam ukuran gambar 1050 x 1600
+const AREA=[['LUAR MITRA10 QBIG',0,13,378,132],['ELECTROLUX',419,13,85,40],['ADVANCE',419,65,85,40],['WAITING AREA',419,118,85,39],['VIP',335,157,84,40],['OFFICE',419,157,85,40],['CLEARANCE AREA',545,13,504,92],['PND',545,118,168,40],['CASHIER',880,118,169,40],
+['KITCHEN',0,210,168,381],['HOUSEWARE & HOBBIES',335,210,169,381],['APPLIANCES',545,210,168,381],['ELECTRICAL AND LIGHTING',880,210,169,381],['DOORS AND WINDOWS',0,603,168,381],['HARDWARE',880,603,169,381],['BUILDING MATERIAL',0,996,168,381],['BATHROOM',335,734,169,643],['PLUMBING',545,734,168,643],['TOOLS',880,996,169,381],['FLOORING AND WALL',0,1416,504,184],['PAINT AND SUNDRIES',545,1416,504,184]];
+const LOK=Array.from({length:30},(_,i)=>'D13'+String(i+1).padStart(3,'0')+'0103');
+const at=r=>D.filter(x=>String(x.lokasi||'').trim().toUpperCase()===r);
+const pos=(x,y,w,h)=>`style="left:${x/10.5}%;top:${y/16}%;width:${w/10.5}%;height:${h/16}%"`;
+function drawMap(){
+ const y=i=>210+i*39.35;
+ $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div ${i?'':'class="out"'} ${pos(x,yy,w,h)}>${e(t)}</div>`).join('')+
+ LOK.map((k,i)=>`<div style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%;background:#8eaadb"></div><button data-l="${k}" class="${at(k).length?'isi':''}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
+ $('locs').innerHTML=LOK.map(k=>`<option value="${k}">`).join('');
+}
+$('plan').onclick=v=>{
+ const b=v.target.closest('button');if(!b)return;const k=b.dataset.l,l=at(k);
+ $('dt').textContent='Lokasi '+k;
+ $('di').textContent=l.length?l.length+' item, '+l.filter(r=>r.floor).length+' sudah floor display':'Belum ada item. Isi "'+k+'" di kolom No Lokasi pada menu Daftar Item.';
+ $('dtb').innerHTML=l.length?'<tr><th>Item</th>'+(editor?'<th>Margin</th><th>Stok</th><th>Sales ini</th>':'')+'<th>Floor display</th></tr>'+l.map(r=>`<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}<br>${e(theme(r))}</small></td>`+(editor?(r.m?`<td>${n(r.margin)}%</td><td>${n(r.stok)}</td><td>${n(r.des)}</td>`:'<td>-</td><td>-</td><td>-</td>'):'')+`<td>${r.floor?'Sudah':'Belum'}</td></tr>`).join(''):'';
+ $('dlg').showModal();
+};
+const tab=m=>{$('map').hidden=!m;$('list').hidden=m;$('tabM').setAttribute('aria-pressed',m);$('tabL').setAttribute('aria-pressed',!m)};
+$('tabL').onclick=()=>tab(false);$('tabM').onclick=()=>tab(true);

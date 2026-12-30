@@ -22,11 +22,19 @@ nav{display:grid;gap:6px;max-height:none;overflow:visible;grid-template-columns:
 nav button[aria-expanded]::before{content:"▸";flex:none}nav button[aria-expanded=true]::before{content:"▾"}nav button span:first-child{flex:1}
 nav button.fn{margin-left:20px}nav button[aria-expanded=true].fn{background:var(--acc);color:var(--on)}nav button.fn[aria-expanded=true] span span{color:inherit}
 #slot{margin-left:20px;min-width:0}#hd{display:none}
+#tabL[aria-pressed=true],#tabM[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.scroll{overflow-x:auto}#plan{position:relative;width:100%;min-width:900px;aspect-ratio:1050/1600;background:#fff;color:#111}
+#plan>*{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px}
+#plan div{background:#d6dce4}#plan .out{background:#595959;color:#fff}#plan button{background:#8eaadb;color:#000;border:0;border-radius:0;padding:0;white-space:nowrap}
+#plan button.isi{outline:3px solid #ffd43b;font-weight:700}
+dialog{width:min(900px,94vw);max-height:85vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 </style></head><body><main>
 <h1>Dashboard Control Floor Display</h1>
 <form class="f" id="login"><input id="em" type="email" placeholder="Email editor" required><input id="pw" type="password" placeholder="Password" required><button>Masuk</button></form>
 <div class="f ed" hidden><span id="who"></span><button id="out">Keluar</button><label>Upload 4 file Excel <input id="up" type="file" accept=".xlsx" multiple></label></div>
 <p id="msg" role="status">Memuat…</p>
+<div class="f" role="group" aria-label="Menu"><button id="tabL" aria-pressed="true">Daftar Item</button><button id="tabM" aria-pressed="false">Mapping Lokasi</button></div>
+<div id="list">
 <div class="f"><input id="q" type="search" placeholder="Cari item, kode, brand, lokasi"><select id="c" aria-label="Category"></select>
 <select id="fd" aria-label="Floor display"><option value="">Semua floor display</option><option value="1">Sudah</option><option value="0">Belum</option></select></div>
 <div class="f ed" hidden><label>Margin min % <input id="mm" type="number" value="35" size="4"></label><label>Stok min <input id="ms" type="number" value="10" size="4"></label>
@@ -36,8 +44,12 @@ nav button.fn{margin-left:20px}nav button[aria-expanded=true].fn{background:var(
 <p id="sum" aria-live="polite"></p>
 <nav id="nav" aria-label="Category dan Function"></nav>
 <div id="store" hidden><section id="sec"><h2 id="hd"></h2><p id="hs"></p><div class="s"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p><button id="more">Tampilkan lebih banyak</button></p></section></div>
+</div>
+<div id="map" hidden><p>Klik kotak biru untuk melihat item di lokasi itu. Angka dalam kurung = jumlah item.</p><div class="scroll"><div id="plan"></div></div></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="di"></p><div class="s"><table id="dtb"></table></div><form method="dialog"><p><button>Tutup</button></p></form></dialog>
+<datalist id="locs"></datalist>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="parse.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="parse.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>
