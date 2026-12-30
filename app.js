@@ -52,8 +52,8 @@ function draw(){
  $('tb').innerHTML=l.slice(0,lim).map(r=>{
   const g=editor?gr(r):null,d=editor?'':'disabled';
   return `<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}</small></td>`+
-  (editor?`<td><span class="tag">${n(r.margin)}%</span></td><td>${n(r.stok)}</td><td>${n(r.potensi)}</td><td>${n(r[$('pr').value])}</td><td>${n(r.des)}</td><td class="${g<0?'neg':'pos'}">${g===null?(r.des>0?'Baru':'-'):n(Math.round(g*10)/10)+'%'}</td>`:'')+
-  `<td><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td><input data-k="${e(r.kode)}" aria-label="No lokasi" list="locs" size="12" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
+  (editor?`<td data-h="Margin"><span class="tag">${n(r.margin)}%</span></td><td data-h="Stok">${n(r.stok)}</td><td data-h="Potensi margin">${n(r.potensi)}</td><td data-h="Sales lalu">${n(r[$('pr').value])}</td><td data-h="Sales ini">${n(r.des)}</td><td data-h="Growth" class="${g<0?'neg':'pos'}">${g===null?(r.des>0?'Baru':'-'):n(Math.round(g*10)/10)+'%'}</td>`:'')+
+  `<td data-h="Floor display"><input type="checkbox" data-k="${e(r.kode)}" aria-label="Floor display" ${r.floor?'checked':''} ${d}></td><td data-h="No lokasi"><input data-k="${e(r.kode)}" aria-label="No lokasi" list="locs" size="12" maxlength="30" value="${e(r.lokasi)}" ${d}></td></tr>`}).join('');
  $('more').hidden=l.length<=lim;
 }
 document.querySelector('main').addEventListener('input',v=>{if(!v.target.dataset.k&&!['up','em','pw'].includes(v.target.id)){lim=50;draw()}});
@@ -90,13 +90,14 @@ load();
 // Denah toko: [nama, x, y, lebar, tinggi] dalam ukuran gambar 1050 x 1600
 const AREA=[['LUAR MITRA10 QBIG',0,13,378,132],['ELECTROLUX',419,13,85,40],['ADVANCE',419,65,85,40],['WAITING AREA',419,118,85,39],['VIP',335,157,84,40],['OFFICE',419,157,85,40],['CLEARANCE AREA',545,13,504,92],['PND',545,118,168,40],['CASHIER',880,118,169,40],
 ['KITCHEN',0,210,168,381],['HOUSEWARE & HOBBIES',335,210,169,381],['APPLIANCES',545,210,168,381],['ELECTRICAL AND LIGHTING',880,210,169,381],['DOORS AND WINDOWS',0,603,168,381],['HARDWARE',880,603,169,381],['BUILDING MATERIAL',0,996,168,381],['BATHROOM',335,734,169,643],['PLUMBING',545,734,168,643],['TOOLS',880,996,169,381],['FLOORING AND WALL',0,1416,504,184],['PAINT AND SUNDRIES',545,1416,504,184]];
+const ICON={'KITCHEN':'🍳','HOUSEWARE & HOBBIES':'🏠','APPLIANCES':'🔌','ELECTRICAL AND LIGHTING':'💡','DOORS AND WINDOWS':'🚪','HARDWARE':'🔩','BUILDING MATERIAL':'🧱','BATHROOM':'🛁','PLUMBING':'🚰','TOOLS':'🛠️','FLOORING AND WALL':'🧩','PAINT AND SUNDRIES':'🎨','LUAR MITRA10 QBIG':'🅿️'};
 const LOK=Array.from({length:30},(_,i)=>'D13'+String(i+1).padStart(3,'0')+'0103');
 const at=r=>D.filter(x=>String(x.lokasi||'').trim().toUpperCase()===r);
 const pos=(x,y,w,h)=>`style="left:${x/10.5}%;top:${y/16}%;width:${w/10.5}%;height:${h/16}%"`;
 function drawMap(){
  const y=i=>210+i*39.35;
- $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div ${i?'':'class="out"'} ${pos(x,yy,w,h)}>${e(t)}</div>`).join('')+
- LOK.map((k,i)=>`<div style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%;background:#8eaadb"></div><button data-l="${k}" class="${at(k).length?'isi':''}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
+ $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}</div>`).join('')+
+ LOK.map((k,i)=>`<div class="rak" style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%"></div><button data-l="${k}" class="${at(k).length?'isi':''}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
  $('locs').innerHTML=LOK.map(k=>`<option value="${k}">`).join('');
 }
 $('plan').onclick=v=>{

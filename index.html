@@ -28,10 +28,57 @@ nav button.fn{margin-left:20px}nav button[aria-expanded=true].fn{background:var(
 #plan div{background:#d6dce4}#plan .out{background:#595959;color:#fff}#plan button{background:#8eaadb;color:#000;border:0;border-radius:0;padding:0;white-space:nowrap}
 #plan button.isi{outline:3px solid #ffd43b;font-weight:700}
 dialog{width:min(900px,94vw);max-height:85vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+
+/* tema navy - blue - khaki */
+:root{--bg:#f4f1e8;--card:#fffdf8;--ink:#14284b;--mut:#6b654f;--line:#ddd3bb;--acc:#1f4e9c;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1730;--card:#132444;--ink:#eef0f6;--mut:#c3b695;--line:#2c3f66;--acc:#8ab4ff;--on:#0b1730}}
+h1{background:linear-gradient(120deg,#14284b,#1f4e9c);color:#fff;padding:18px 20px;border-radius:14px;border-bottom:5px solid #c3b091}
+input,select,button{border-radius:10px}
+nav>button{background:#14284b;color:#fff;border-color:#14284b;border-left:6px solid #c3b091;padding:12px}
+nav>button[aria-expanded=true]{background:#1f4e9c}
+nav button.fn{border-left:5px solid #2f6fd6;padding:10px}
+nav .pos{color:#35b56a}
+.tag{background:#c3b091;color:#14284b;border-radius:20px}
+#slot .s{background:none;border:0;overflow:visible}
+#slot table,#tb{display:block}#th{display:none}
+#tb{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+#tb tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;background:var(--card);border:1px solid var(--line);border-top:5px solid #2f6fd6;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #14284b1f}
+#tb td{display:block;border:0;text-align:left;white-space:normal;min-width:0;position:static;background:none;padding:6px 10px}
+#tb td:first-child{grid-column:1/-1;font-weight:600;border-bottom:1px dashed var(--line)}#tb td small{font-weight:400}
+#tb td[data-h]::before{content:attr(data-h);display:block;font-size:11px;color:var(--mut)}
+#tb input:not([type=checkbox]){width:100%}#tb td[data-h="No lokasi"]{grid-column:span 2}
+#plan{background:#efe8d8;border:6px solid #14284b;border-radius:16px}
+#plan div{border-radius:10px;font-weight:700;flex-direction:column;gap:4px;box-shadow:0 3px 8px #14284b33;background:linear-gradient(160deg,#dccfae,#c3b091);color:#14284b}
+#plan div i{font-style:normal;font-size:22px}
+#plan div.b{background:linear-gradient(160deg,#3b7fe0,#1f4e9c);color:#fff}
+#plan div.out{background:linear-gradient(160deg,#24406f,#14284b);color:#fff}
+#plan div.rak,#plan button{background:linear-gradient(180deg,#5b9bf0,#2f6fd6);color:#fff;border-radius:6px;box-shadow:0 2px 0 #14284b}
+#plan div.rak{opacity:.45}
+#plan button{font-weight:600;transition:transform .15s}
+#plan button:hover,#plan button:focus-visible{transform:scale(1.18);z-index:2;background:#14284b}
+#plan button.isi{background:#14284b;outline:3px solid #c3b091}
+@media(prefers-reduced-motion:reduce){#plan button{transition:none}}
+dialog{border:0;border-top:8px solid #1f4e9c;border-radius:14px;box-shadow:0 10px 40px #0008}dialog::backdrop{background:#14284b99}
+dialog th{background:#14284b;color:#fff}
+header{background:linear-gradient(120deg,#14284b,#1f4e9c);color:#fff;padding:18px 22px;border-radius:14px;border-bottom:5px solid #c3b091}
+header h1{background:none;border:0;padding:0;border-radius:0}header small{display:block;font-size:14px;color:#e3d6b8;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid #2f6fd6;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 4px 14px #14284b1f}
+.login{display:grid;gap:12px;max-width:420px;margin-inline:auto}.login input{width:100%;padding:11px}
+button.main{background:linear-gradient(120deg,#14284b,#2f6fd6);color:#fff;border:0;padding:12px;font-weight:600}
+.user{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.drop{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;padding:22px;border:2px dashed #2f6fd6;border-radius:12px;background:#c3b09126}
+.drop>span{font-size:32px}.drop small{color:var(--mut)}.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:hover,.drop:focus-within{background:#2f6fd626;outline:2px solid #2f6fd6}
 </style></head><body><main>
-<h1>Dashboard Control Floor Display</h1>
-<form class="f" id="login"><input id="em" type="email" placeholder="Email editor" required><input id="pw" type="password" placeholder="Password" required><button>Masuk</button></form>
-<div class="f ed" hidden><span id="who"></span><button id="out">Keluar</button><label>Upload 4 file Excel <input id="up" type="file" accept=".xlsx" multiple></label></div>
+<header><h1>Dashboard Control Floor Display</h1><small>Mitra10 QBig BSD</small></header>
+<form class="card login" id="login">
+<div><h2>🔐 Login Editor</h2><p>Masuk untuk upload data dan mengisi floor display.</p></div>
+<label>Email<input id="em" type="email" autocomplete="username" placeholder="nama@email.com" required></label>
+<label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="••••••••" required></label>
+<button class="main">Masuk</button></form>
+<div class="card ed" hidden><div class="user"><span>👤 <b id="who"></b></span><button id="out">Keluar</button></div>
+<div class="drop"><span aria-hidden="true">📤</span><b>Upload 4 file Excel</b><small>Klik atau tarik ke sini: margin, replenishment, penjualan bulan lalu dan bulan ini</small>
+<input id="up" type="file" accept=".xlsx" multiple aria-label="Upload 4 file Excel"></div></div>
 <p id="msg" role="status">Memuat…</p>
 <div class="f" role="group" aria-label="Menu"><button id="tabL" aria-pressed="true">Daftar Item</button><button id="tabM" aria-pressed="false">Mapping Lokasi</button></div>
 <div id="list">
@@ -51,5 +98,5 @@ dialog{width:min(900px,94vw);max-height:85vh;background:var(--bg);color:var(--in
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="parse.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="parse.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>
