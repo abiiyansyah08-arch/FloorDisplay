@@ -75,6 +75,10 @@ dialog th,dialog th:first-child{background:#14284b;color:#fff}
 #plan button.up,#plan button.up:hover{background:#1e8a4c}#plan button.down,#plan button.down:hover{background:#c62f2f}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 12px}
 #plan .sls{font-weight:400;font-size:12px;line-height:1.5}#plan .sls b{font-size:15px}
+#tabL,#tabM{flex:1 1 200px;max-width:320px;padding:16px 24px;font-size:21px;font-weight:600;border:2px solid var(--acc);border-radius:14px}
+#plan div.big{font-size:18px;gap:6px;line-height:1.25;padding:4px}#plan div.big i{font-size:40px}
+#plan div.big .sls{font-size:16px}#plan div.big .sls b{font-size:25px}#plan div.big .box{font-size:18px;padding:6px 12px}
+nav>button{font-size:21px;padding:16px}nav button.fn{font-size:17px;padding:12px}
 </style></head><body><main>
 <header><h1>Dashboard Control Floor Display</h1><small>Mitra10 QBig BSD</small></header>
 <form class="card login" id="login">
@@ -86,7 +90,7 @@ dialog th,dialog th:first-child{background:#14284b;color:#fff}
 <div class="drop"><span aria-hidden="true">📤</span><b>Upload file Excel</b><small>Klik atau tarik ke sini: boleh 1 atau beberapa file: margin, replenishment, penjualan</small>
 <input id="up" type="file" accept=".xlsx" multiple aria-label="Upload file Excel"></div></div>
 <p id="msg" role="status">Memuat…</p>
-<div class="f" role="group" aria-label="Menu"><button id="tabL" aria-pressed="true">Daftar Item</button><button id="tabM" aria-pressed="false">Mapping Lokasi</button></div>
+<div class="f" role="group" aria-label="Menu"><button id="tabL" aria-pressed="true">📋 List Item</button><button id="tabM" aria-pressed="false">🗺️ Denah Lokasi</button></div>
 <div id="list">
 <div class="f"><input id="q" type="search" placeholder="Cari item, kode, brand, lokasi"><select id="tp" aria-label="Tipe brand"><option value="">Semua tipe brand</option><option>Private Brand</option><option>Non Private Brand</option><option>Exclusive Brand</option></select><select id="c" aria-label="Category"></select>
 <select id="fd" aria-label="Floor display"><option value="">Semua floor display</option><option value="1">Sudah</option><option value="0">Belum</option></select></div>
@@ -104,5 +108,5 @@ dialog th,dialog th:first-child{background:#14284b;color:#fff}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="parse.js?v=10"></script><script src="app.js?v=10"></script>
+<script src="parse.js?v=10"></script><script src="app.js?v=11"></script>
 </body></html>

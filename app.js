@@ -128,14 +128,14 @@ function dept(t){
 }
 function drawMap(){
  const y=i=>210+i*39.35;
- $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}${dept(t)}</div>`).join('')+
+ $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${h>100?'big ':''}${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}${dept(t)}</div>`).join('')+
  LOK.map((k,i)=>`<div class="rak" style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%"></div><button data-l="${k}" class="${at(k).length?'isi ':''}${trend(at(k)).cls}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
  $('locs').innerHTML=LOK.map(k=>`<option value="${k}">`).join('');
 }
 $('plan').onclick=v=>{
  const b=v.target.closest('button');if(!b)return;const k=b.dataset.l,l=at(k);
  $('dt').textContent='Lokasi '+k;
- $('di').textContent=l.length?l.length+' item, '+l.filter(r=>r.floor).length+' sudah floor display':'Belum ada item. Isi "'+k+'" di kolom No Lokasi pada menu Daftar Item.';
+ $('di').textContent=l.length?l.length+' item, '+l.filter(r=>r.floor).length+' sudah floor display':'Belum ada item. Isi "'+k+'" di kolom No Lokasi pada menu List Item.';
  $('dtb').innerHTML=l.length?'<tr><th>Item</th>'+(editor?'<th>Margin</th><th>Stok</th><th>Sales lalu</th><th>Sales ini</th><th>Growth</th>':'')+'<th>Floor display</th></tr>'+l.map(r=>`<tr><td>${e(r.nama)}<small>${e(r.kode)}, ${e(r.brand)}<br>${e(theme(r))}</small></td>`+(editor?(r.m?`<td>${n(r.margin)}%</td><td>${n(r.stok)}</td><td>${n(r[$('pr').value])}</td><td>${n(r.des)}</td><td>${box([r])}</td>`:'<td>-</td>'.repeat(5)):'')+`<td>${r.floor?'Sudah':'Belum'}</td></tr>`).join(''):'';
  $('dlg').showModal();
 };
