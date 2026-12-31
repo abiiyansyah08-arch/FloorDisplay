@@ -128,7 +128,7 @@ function dept(t){
 }
 function drawMap(){
  const y=i=>210+i*39.35;
- $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${h>100?'big ':''}${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}${dept(t)}</div>`).join('')+
+ $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${h>100?(w>300?'big wide ':'big '):''}${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}${dept(t)}</div>`).join('')+
  LOK.map((k,i)=>`<div class="rak" style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%"></div><button data-l="${k}" class="${at(k).length?'isi ':''}${trend(at(k)).cls}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
  $('locs').innerHTML=LOK.map(k=>`<option value="${k}">`).join('');
 }
