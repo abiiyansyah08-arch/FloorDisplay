@@ -1,4 +1,4 @@
-// Membaca 4 file: margin, replenishment, penjualan bulan ini, penjualan bulan lalu.
+// Membaca file Excel. Tiap jenis file diringkas dan disimpan sendiri, jadi bisa di-upload satu per satu.
 function sheetRows(X,buf){
  const ws=Object.values(X.read(buf,{cellDates:true}).Sheets)[0];
  // sebagian ekspor salah menulis ukuran sheet, jadi dihitung ulang
@@ -12,39 +12,53 @@ function table(rows){
  return{cols:rows[h],data:rows.slice(h+1).map(r=>Object.fromEntries(rows[h].map((c,i)=>[c,r[i]])))};
 }
 const num=v=>Number(v)||0,code=v=>v==null?'':String(v).trim().padStart(10,'0');
-function build(tables){
- let margin,rep;const sales=[];
- for(const t of tables){
-  if(t.cols.includes('Type Brand Description'))margin=t.data;
-  else if(t.cols.includes('Stock On Hand'))rep=t.data;
-  else if(t.cols.includes('Amount Exclude Sales')){
-   const d=t.data.filter(r=>r['Receipt date']).map(r=>{const x=new Date(+new Date(r['Receipt date'])+43200000);return{c:r['Category']||'',k:code(r['Item No']),a:num(r['Amount Exclude Sales']),m:x.getUTCFullYear()*12+x.getUTCMonth(),d:x.getUTCDate()}});
-   sales.push(d);
+// satu file -> {jenis: data ringkas}
+function extract(t){
+ if(t.cols.includes('Type Brand Description'))return{margin:t.data.filter(m=>m['Item Code']!=null).map(m=>[code(m['Item Code']),m['Item Name'],m['Item Master Brand'],m['Category Description'],m['Function'],m['Type Brand Description']||'Lainnya',num(m['Base Sales Qty']),num(m['Sales Exclude Tax']),num(m['Gross Margin (Percentage)'])])};
+ if(t.cols.includes('Stock On Hand'))return{rep:t.data.filter(r=>r['Is Posted Replenishment']==='Yes').map(r=>[code(r['Item No']),num(r['Stock On Hand'])])};
+ if(t.cols.includes('Amount Exclude Sales')){
+  const bulan={};
+  for(const r of t.data){
+   if(!r['Receipt date'])continue;
+   const x=new Date(+new Date(r['Receipt date'])+43200000),j='sales:'+x.toISOString().slice(0,7);
+   const o=bulan[j]=bulan[j]||{},k=code(r['Item No']),c=r['Category']||'',d=x.getUTCDate(),id=k+'|'+c+'|'+d;
+   (o[id]=o[id]||[k,c,d,0])[3]+=num(r['Amount Exclude Sales']);
   }
+  for(const j in bulan)bulan[j]=Object.values(bulan[j]).map(v=>[v[0],v[1],v[2],Math.round(v[3]*100)/100]);
+  return bulan;
  }
- if(!margin||!rep||sales.length!==2)throw Error('Pilih sekaligus: file margin, replenishment, dan 2 file penjualan');
- const top=d=>d.reduce((a,r)=>Math.max(a,r.m),0);
- sales.sort((a,b)=>top(a)-top(b));
- const[prev,cur]=sales;
- if(top(cur)-top(prev)!==1)throw Error('Dua file penjualan harus dari dua bulan berurutan');
- const cut=cur.reduce((a,r)=>Math.max(a,r.d),0);
- const sum=d=>d.reduce((o,r)=>(o[r.k]=(o[r.k]||0)+r.a,o),{});
- const A=sum(prev.filter(r=>r.d<=cut)),B=sum(prev),Cn=sum(cur);
+ throw Error('Ada file yang formatnya tidak dikenali');
+}
+const months=S=>Object.keys(S).filter(k=>k.startsWith('sales:')).sort();
+const before=j=>{const[y,m]=j.slice(6).split('-').map(Number);return 'sales:'+new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,7)};
+// daftar file yang masih kurang
+function missing(S){
+ const out=[],m=months(S);
+ if(!S.margin)out.push('file margin');
+ if(!S.rep)out.push('file replenishment');
+ if(!m.length)out.push('2 file penjualan');
+ else if(!S[before(m[m.length-1])])out.push('penjualan bulan '+before(m[m.length-1]).slice(6));
+ return out;
+}
+function build(S){
+ const kurang=missing(S);if(kurang.length)throw Error('Masih kurang: '+kurang.join(', '));
+ const last=months(S).pop(),cur=S[last],prev=S[before(last)];
+ const cut=cur.reduce((a,r)=>Math.max(a,r[2]),0),same=prev.filter(r=>r[2]<=cut);
+ const sum=l=>l.reduce((o,r)=>(o[r[0]]=(o[r[0]]||0)+r[3],o),{});
+ const A=sum(same),B=sum(prev),Cn=sum(cur);
  // total sales per category (semua item), untuk denah
  const dept={};
- [prev.filter(r=>r.d<=cut),prev,cur].forEach((l,i)=>l.forEach(r=>{(dept[r.c]=dept[r.c]||[0,0,0])[i]+=r.a}));
+ [same,prev,cur].forEach((l,i)=>l.forEach(r=>{(dept[r[1]]=dept[r[1]]||[0,0,0])[i]+=r[3]}));
  for(const k in dept)dept[k]=dept[k].map(Math.round);
- const R=new Map(rep.filter(r=>r['Is Posted Replenishment']==='Yes').map(r=>[code(r['Item No']),r]));
+ const R=new Map(S.rep);
  const items=[];
- for(const m of margin){
-  const k=code(m['Item Code']),r=R.get(k);
-  if(!r)continue;
-  const q=num(m['Base Sales Qty']),s=num(m['Sales Exclude Tax']),g=num(m['Gross Margin (Percentage)']),h=num(r['Stock On Hand']);
-  if(q<=0||s<=0||g<=0||g>1||h<=0)continue;
+ for(const[k,nama,brand,category,fn,tipe,q,s,g]of S.margin){
+  const h=R.get(k);
+  if(h===undefined||q<=0||s<=0||g<=0||g>1||h<=0)continue;
   const mg=Math.round(g*1000)/10;
-  items.push({kode:k,nama:m['Item Name'],brand:m['Item Master Brand'],tipe:m['Type Brand Description']||'Lainnya',category:m['Category Description'],function:m['Function'],saran:mg>=35&&h>=10,
+  items.push({kode:k,nama,brand,tipe,category,function:fn,saran:mg>=35&&h>=10,
    margin:mg,stok:h,potensi:Math.round(h*s/q*g),nov:Math.round(A[k]||0),novfull:Math.round(B[k]||0),des:Math.round(Cn[k]||0)});
  }
- return{items,info:{hari:cut,dept}};
+ return{items,info:{hari:cut,bulan:[before(last).slice(6),last.slice(6)],dept}};
 }
-if(typeof module!=='undefined')module.exports={sheetRows,table,build};
+if(typeof module!=='undefined')module.exports={sheetRows,table,extract,missing,build};

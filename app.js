@@ -20,7 +20,7 @@ async function load(){
   D=items.map(i=>({...i,...M.get(i.kode),m:M.has(i.kode)}));
   $('who').textContent=editor?session.user.email:'';
   $('c').innerHTML='<option value="">Semua category</option>'+[...new Set(D.map(r=>r.category))].sort().map(x=>`<option>${e(x)}</option>`).join('');
-  say(D.length?(editor&&info.hari?'Penjualan dibandingkan sampai tanggal '+info.hari+'.':''):'Belum ada data. Editor perlu upload 4 file Excel.');
+  say(D.length?(editor&&info.hari?'Penjualan dibandingkan sampai tanggal '+info.hari+'.':''):'Belum ada data. Editor perlu upload file Excel.');
   draw();drawMap();
  }catch(x){say('Gagal memuat: '+x.message)}
 }
@@ -75,13 +75,29 @@ $('out').onclick=async()=>{await sb.auth.signOut();load()};
 $('up').onchange=async()=>{
  try{
   say('Membaca file…');
-  const tables=[];for(const f of $('up').files)tables.push(table(sheetRows(XLSX,await f.arrayBuffer())));
-  const{items,info}=build(tables);
-  if(!items.length)throw Error('Tidak ada item yang cocok di file ini');
-  say('Mengunggah '+items.length+' item…');
-  const{error}=await sb.rpc('fd_import',{items,info});
-  if(error)throw error;
-  await load();say('Upload selesai: '+items.length+' item.');
+  const baru={};
+  for(const f of $('up').files){
+   const x=extract(table(sheetRows(XLSX,await f.arrayBuffer())));
+   for(const k in x){if(baru[k])throw Error('Ada dua file sejenis: '+f.name);baru[k]=x[k]}
+  }
+  const lama=await sb.from('fd_sources').select('jenis,data');
+  if(lama.error)throw lama.error;
+  const S={...Object.fromEntries(lama.data.map(r=>[r.jenis,r.data])),...baru};
+  for(const[jenis,data]of Object.entries(baru)){
+   say('Menyimpan '+jenis+'…');
+   const{error}=await sb.from('fd_sources').upsert({jenis,data,updated_at:new Date().toISOString()});
+   if(error)throw error;
+  }
+  const kurang=missing(S);
+  if(kurang.length){say('File tersimpan. Dashboard belum diperbarui, masih kurang: '+kurang.join(', ')+'.')}
+  else{
+   const{items,info}=build(S);
+   if(!items.length)throw Error('Tidak ada item yang cocok di file ini');
+   say('Memperbarui '+items.length+' item…');
+   const{error}=await sb.rpc('fd_import',{items,info});
+   if(error)throw error;
+   await load();say('Upload selesai: '+items.length+' item. Penjualan '+info.bulan.join(' dan ')+'.');
+  }
  }catch(x){say('Upload gagal: '+x.message)}
  $('up').value='';
 };
