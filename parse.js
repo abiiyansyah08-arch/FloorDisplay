@@ -18,7 +18,7 @@ function build(tables){
   if(t.cols.includes('Type Brand Description'))margin=t.data;
   else if(t.cols.includes('Stock On Hand'))rep=t.data;
   else if(t.cols.includes('Amount Exclude Sales')){
-   const d=t.data.filter(r=>r['Receipt date']).map(r=>{const x=new Date(+new Date(r['Receipt date'])+43200000);return{k:code(r['Item No']),a:num(r['Amount Exclude Sales']),m:x.getUTCFullYear()*12+x.getUTCMonth(),d:x.getUTCDate()}});
+   const d=t.data.filter(r=>r['Receipt date']).map(r=>{const x=new Date(+new Date(r['Receipt date'])+43200000);return{c:r['Category']||'',k:code(r['Item No']),a:num(r['Amount Exclude Sales']),m:x.getUTCFullYear()*12+x.getUTCMonth(),d:x.getUTCDate()}});
    sales.push(d);
   }
  }
@@ -30,6 +30,10 @@ function build(tables){
  const cut=cur.reduce((a,r)=>Math.max(a,r.d),0);
  const sum=d=>d.reduce((o,r)=>(o[r.k]=(o[r.k]||0)+r.a,o),{});
  const A=sum(prev.filter(r=>r.d<=cut)),B=sum(prev),Cn=sum(cur);
+ // total sales per category (semua item), untuk denah
+ const dept={};
+ [prev.filter(r=>r.d<=cut),prev,cur].forEach((l,i)=>l.forEach(r=>{(dept[r.c]=dept[r.c]||[0,0,0])[i]+=r.a}));
+ for(const k in dept)dept[k]=dept[k].map(Math.round);
  const R=new Map(rep.filter(r=>r['Is Posted Replenishment']==='Yes').map(r=>[code(r['Item No']),r]));
  const items=[];
  for(const m of margin){
@@ -41,6 +45,6 @@ function build(tables){
   items.push({kode:k,nama:m['Item Name'],brand:m['Item Master Brand'],tipe:m['Type Brand Description']||'Lainnya',category:m['Category Description'],function:m['Function'],saran:mg>=35&&h>=10,
    margin:mg,stok:h,potensi:Math.round(h*s/q*g),nov:Math.round(A[k]||0),novfull:Math.round(B[k]||0),des:Math.round(Cn[k]||0)});
  }
- return{items,info:{hari:cut}};
+ return{items,info:{hari:cut,dept}};
 }
 if(typeof module!=='undefined')module.exports={sheetRows,table,build};

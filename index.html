@@ -74,6 +74,7 @@ dialog th,dialog th:first-child{background:#14284b;color:#fff}
 .box.up{background:#1e8a4c}.box.down{background:#c62f2f}.box.flat{background:#6b7280}
 #plan button.up,#plan button.up:hover{background:#1e8a4c}#plan button.down,#plan button.down:hover{background:#c62f2f}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 12px}
+#plan .sls{font-weight:400;font-size:12px;line-height:1.5}#plan .sls b{font-size:15px}
 </style></head><body><main>
 <header><h1>Dashboard Control Floor Display</h1><small>Mitra10 QBig BSD</small></header>
 <form class="card login" id="login">
@@ -97,11 +98,11 @@ dialog th,dialog th:first-child{background:#14284b;color:#fff}
 <nav id="nav" aria-label="Category dan Function"></nav>
 <div id="store" hidden><section id="sec"><h2 id="hd"></h2><p id="hs"></p><div class="s"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p><button id="more">Tampilkan lebih banyak</button></p></section></div>
 </div>
-<div id="map" hidden><p>Klik kotak biru untuk melihat item di lokasi itu. Angka dalam kurung = jumlah item.</p><p class="legend ed" hidden>Growth sales per lokasi:<i style="background:#1e8a4c"></i>Plus<i style="background:#c62f2f"></i>Minus<i style="background:#14284b"></i>Tetap / belum ada sales</p><div class="scroll"><div id="plan"></div></div></div>
+<div id="map" hidden><p>Klik kotak biru untuk melihat item di lokasi itu. Angka dalam kurung = jumlah item.</p><p class="legend ed" hidden>Growth sales per lokasi:<i style="background:#1e8a4c"></i>Plus<i style="background:#c62f2f"></i>Minus<i style="background:#14284b"></i>Tetap / belum ada sales</p><p class="ed" hidden>Angka di tiap area = total sales category (semua item, sales exclude).</p><div class="scroll"><div id="plan"></div></div></div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="di"></p><div class="s"><table id="dtb"></table></div><form method="dialog"><p><button>Tutup</button></p></form></dialog>
 <datalist id="locs"></datalist>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="parse.js?v=8"></script><script src="app.js?v=8"></script>
+<script src="parse.js?v=9"></script><script src="app.js?v=9"></script>
 </body></html>

@@ -103,9 +103,16 @@ function trend(l){
  return{cls,text};
 }
 const box=l=>{const t=trend(l);return`<span class="box ${t.cls||'flat'}">${t.text}</span>`};
+const rp=v=>Math.abs(v)>=1e9?n(Math.round(v/1e7)/100)+' M':Math.abs(v)>=1e6?n(Math.round(v/1e5)/10)+' jt':n(v);
+// sales, sales lalu, dan growth per area (hanya editor)
+function dept(t){
+ const v=editor&&info.dept&&info.dept[t];if(!v)return'';
+ const a=v[$('pr').value==='nov'?0:1],b=v[2],g=a>0?Math.round((b-a)/a*1000)/10:null;
+ return `<span class="sls">Aktual <b>${rp(b)}</b><br>Lalu ${rp(a)}</span><span class="box ${g===null||b===a?'flat':g>0?'up':'down'}">${g===null?'-':(g>0?'+':'')+n(g)+'%'}</span>`;
+}
 function drawMap(){
  const y=i=>210+i*39.35;
- $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}</div>`).join('')+
+ $('plan').innerHTML=AREA.map(([t,x,yy,w,h],i)=>`<div class="${i?(h>100?(/KITCHEN|APPLIANCES|DOORS|HARDWARE|BATHROOM|PAINT/.test(t)?'b':''):''):'out'}" ${pos(x,yy,w,h)}>${h>100&&ICON[t]?'<i aria-hidden="true">'+ICON[t]+'</i>':''}${e(t)}${dept(t)}</div>`).join('')+
  LOK.map((k,i)=>`<div class="rak" style="left:20%;top:${y(i)/16}%;width:8%;height:1.69%"></div><button data-l="${k}" class="${at(k).length?'isi ':''}${trend(at(k)).cls}" ${pos(755,y(i),84,27)}>${k}${at(k).length?' ('+at(k).length+')':''}</button>`).join('');
  $('locs').innerHTML=LOK.map(k=>`<option value="${k}">`).join('');
 }
