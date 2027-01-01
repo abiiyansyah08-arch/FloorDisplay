@@ -1,5 +1,9 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14284b">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Floor Display">
 <title>Dashboard Control Floor Display</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +88,7 @@ nav>button{font-size:21px;padding:16px}nav button.fn{font-size:17px;padding:12px
 #plan div.big.wide .sls b{margin-right:12px}#plan div.big.wide .box{padding:3px 12px}
 </style></head><body><main>
 <header><h1>Dashboard Control Floor Display</h1><small>Mitra10 QBig BSD</small></header>
+<p><button id="install" class="main" hidden>📲 Instal aplikasi</button></p><p id="ios" hidden>Untuk memasang di iPhone/iPad: buka di Safari, ketuk tombol Bagikan, lalu pilih "Tambahkan ke Layar Utama".</p>
 <form class="card login" id="login">
 <div><h2>🔐 Login Editor</h2><p>Masuk untuk upload data dan mengisi floor display.</p></div>
 <label>Email<input id="em" type="email" autocomplete="username" placeholder="nama@email.com" required></label>
@@ -112,4 +117,12 @@ nav>button{font-size:21px;padding:16px}nav button.fn{font-size:17px;padding:12px
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="parse.js?v=10"></script><script src="app.js?v=12"></script>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+{const b=document.getElementById('install');let p;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e;b.hidden=false});
+b.onclick=async()=>{if(!p)return;p.prompt();await p.userChoice;p=null;b.hidden=true};
+addEventListener('appinstalled',()=>b.hidden=true);
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)document.getElementById('ios').hidden=false}
+</script>
 </body></html>
