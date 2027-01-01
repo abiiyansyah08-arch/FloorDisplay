@@ -1,6 +1,7 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#14284b">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Floor Display">
@@ -8,7 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--ink:#14272a;--mut:#5a6e70;--line:#d3dedd;--acc:#0d5c63;--on:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1b1d;--card:#172628;--ink:#e7f0ef;--mut:#9ab0b1;--line:#2b4042;--acc:#6cc5c9;--on:#06282a;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:20px}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0}h1{font-size:34px}h2{font-size:26px}p{color:var(--mut);margin:6px 0}
 .f{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0;align-items:end}label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
@@ -34,8 +34,7 @@ nav button.fn{margin-left:20px}nav button[aria-expanded=true].fn{background:var(
 dialog{width:min(900px,94vw);max-height:85vh;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 
 /* tema navy - blue - khaki */
-:root{--bg:#f4f1e8;--card:#fffdf8;--ink:#14284b;--mut:#6b654f;--line:#ddd3bb;--acc:#1f4e9c;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1730;--card:#132444;--ink:#eef0f6;--mut:#c3b695;--line:#2c3f66;--acc:#8ab4ff;--on:#0b1730}}
+:root{color-scheme:only light;--bg:#f4f1e8;--card:#fffdf8;--ink:#14284b;--mut:#6b654f;--line:#ddd3bb;--acc:#1f4e9c;--on:#fff}
 h1{background:linear-gradient(120deg,#14284b,#1f4e9c);color:#fff;padding:18px 20px;border-radius:14px;border-bottom:5px solid #c3b091}
 input,select,button{border-radius:10px}
 nav>button{background:#14284b;color:#fff;border-color:#14284b;border-left:6px solid #c3b091;padding:12px}
